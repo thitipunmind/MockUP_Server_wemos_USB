@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Wemos Controller</title></head>
+<body>
+  <h1>Wemos Controller</h1>
+  <button id="auto">Connect (auto)</button>
+  <button onclick="send('BLINK')">Blink LED</button>
+  <button onclick="send('LED ON')">LED ON</button>
+  <button onclick="send('LED OFF')">LED OFF</button>
+
+  <h3>Custom command</h3>
+  <input id="cmd" placeholder="e.g. BLINK">
+  <button onclick="send(document.getElementById('cmd').value)">Send</button>
+
+  <pre id="log"></pre>
+
+<script>
+const log = t => document.getElementById('log').textContent += t + '\n';
+
+document.getElementById('auto').onclick = async () => {
+  const r = await fetch('/open', {method:'POST', headers:{'Content-Type':'application/json'}});
+  log(await r.text());
+};
+
+async function send(command){
+  const r = await fetch('/send', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ command })
+  });
+  log(await r.text());
+}
+</script>
+</body>
+</html>
